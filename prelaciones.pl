@@ -34,6 +34,7 @@ prelacion_total(A, B) :-
     prelacion_total(C, B).
 
 % cadena(?A, ?B, ?Camino)
+cadena(A, B, [ A, B ]) :- prela(A, B).
 
 % no_miembro(+X, +Lista)
 
