@@ -57,6 +57,9 @@ aprobado(E, M) :-
     N >= 50.
 
 % aplazado(?Estudiante)
+aplazado(E) :-
+    nota(E, _, N),
+    N < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
 
