@@ -52,6 +52,9 @@ profesor_de(P, E) :-
     cursa(E, M).
 
 % aprobado(?Estudiante, ?Materia)
+aprobado(E, M) :-
+    nota(E, M, N),
+    N >= 50.
 
 % aplazado(?Estudiante)
 
