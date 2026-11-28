@@ -46,3 +46,9 @@ no_miembro(X, [Y | Resto]) :-
     no_miembro(X, Resto).
 
 % cadena_segura(+A, ?B, ?Camino)
+cadena_segura(A, B, Camino) :- cadena_segura(A, B, [], Camino).
+cadena_segura(A, B, _, [A, B]) :- prela(A, B).
+cadena_segura(A, B, Visitados, [A | Resto]) :-
+    no_miembro(A, Visitados),
+    prela(A, C),
+    cadena_segura(C, B, [A | Visitados], Resto).
