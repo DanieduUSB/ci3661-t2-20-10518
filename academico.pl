@@ -62,6 +62,10 @@ aplazado(E) :-
     N < 50.
 
 % aprobo_todas(?Estudiante, +Materias)
+aprobo_todas(_, []).
+aprobo_todas(E, [M | Ms]) :-
+    aprobado(E, M),
+    aprobo_todas(E, Ms).
 
 % puede_inscribir(?Estudiante, ?Materia)
 
