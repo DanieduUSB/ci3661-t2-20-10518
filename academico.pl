@@ -47,6 +47,9 @@ requisitos(ci2525, [ma1111]).
 % ------------------------------------------------- Problema 2
 
 % profesor_de(?Profesor, ?Estudiante)
+profesor_de(P, E) :-
+    dicta(P, M),
+    cursa(E, M).
 
 % aprobado(?Estudiante, ?Materia)
 
