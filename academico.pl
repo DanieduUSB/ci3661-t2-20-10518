@@ -68,5 +68,8 @@ aprobo_todas(E, [M | Ms]) :-
     aprobo_todas(E, Ms).
 
 % puede_inscribir(?Estudiante, ?Materia)
+puede_inscribir(E, M) :-
+    requisitos(M, Ms),
+    aprobo_todas(E, Ms).
 
 % companeros(?E1, ?E2)
