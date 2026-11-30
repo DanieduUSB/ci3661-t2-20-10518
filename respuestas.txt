@@ -170,3 +170,110 @@ Inciso e:
     variable de entrada, y ocurre debido a que al usar el predicado verifica al inicio si E1 y E2
     son distintos, luego es que busca un E2 para la variable de salida X, por lo que como ya se tiene
     evaluada esa posibilidad, busca E2 sin restricciones más allá de que M sea la misma que la de E1
+
+PROBLEMA 3:
+
+Inciso c:
+
+    D = [2, 0, 1, 0, 5, 1, 8]
+    C = [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1]
+
+    Consultas con comprimir:
+
+        Modo (+, +):
+
+            ?- comprimir([2, 0, 1, 0, 5, 1, 8], [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1]).
+            true ;
+            false.
+        
+        Modo (+, -):
+
+            ?- comprimir([2, 0, 1, 0, 5, 1, 8], C).
+            C = [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1] ;
+            false.
+
+        Modo (-, +):
+
+            ?- comprimir(L, [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1]).
+            ERROR: Stack limit (1.0Gb) exceeded
+            ERROR:   Stack sizes: local: 0.7Gb, global: 0.3Gb, trail: 30.1Mb
+            ERROR:   Stack depth: 3,946,583, last-call: 0%, Choice points: 3,946,575
+            ERROR:   Possible non-terminating recursion:
+            ERROR:     [3,946,583] user:comprimir(_71082272, [length:7])
+            ERROR:     [3,946,582] user:comprimir([length:1|_71082306], [length:7])
+               Exception: (3,943,060) comprimir(_71018780, [2-_71018792, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1]) ? break
+            % Break level 1
+        
+        Modo (-, -):
+
+            ?- comprimir(L, C).
+            L = C, C = [] ;
+            ERROR: Stack limit (1.0Gb) exceeded
+            ERROR:   Stack sizes: local: 0.7Gb, global: 0.3Gb, trail: 30.1Mb
+            ERROR:   Stack depth: 3,947,265, last-call: 0%, Choice points: 3,947,257
+            ERROR:   Possible non-terminating recursion:
+            ERROR:     [3,947,265] user:comprimir(_71061690, [length:1|_71061698])
+            ERROR:     [3,947,264] user:comprimir([length:1|_71061724], [length:1|_71061730])
+               Exception: (3,943,471) comprimir(_70993320, [_11062-_70993332|_11070]) ? break
+            % Break level 1
+    
+    Consultas con expandir:
+
+        Modo (+, +):
+
+            ?- expandir([2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1], [2, 0, 1, 0, 5, 1, 8]).
+            true ;
+            false.
+
+        Modo (+, -):
+
+            ?- expandir([2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1], L).
+            L = [2, 0, 1, 0, 5, 1, 8] ;
+            false.
+
+        Modo (-, +):
+
+            ?- expandir(C, [2, 0, 1, 0, 5, 1, 8]).
+            C = [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1] ;
+            ERROR: Arguments are not sufficiently instantiated
+            ERROR: In:
+            ERROR:   [19] _276>1
+            ERROR:   [18] expandir([8-_316|_310],[8]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:23
+            ERROR:   [17] expandir([1-1,...|_366],[1,8]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:21
+            ERROR:   [16] expandir([5-1,...|...],[5,1|...]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:21
+            ERROR:   [15] expandir([0-1,...|...],[0,5|...]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:21
+            ERROR:   [14] expandir([1-1,...|...],[1,0|...]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:21
+            ERROR:   [13] expandir([0-1,...|...],[0,1|...]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:21
+            ERROR:   [12] expandir([2-1,...|...],[2,0|...]) at /home/daniel/Desktop/prolog/ci3661-t2-20-10518/listas.pl:21
+            ERROR:   [11] toplevel_call(user:user: ...) at /usr/lib/swi-prolog/boot/toplevel.pl:1317
+               Exception: (17) expandir(_194, [1, 8]) ? break
+            % Break level 1
+
+        Modo (-, -):
+
+            ?- expandir(C, L).
+            C = L, L = [] ;
+            C = [_A-1],
+            L = [_A] ;
+            C = [_A-1, _B-1],
+            L = [_A, _B] ;
+            C = [_A-1, _B-1, _C-1],
+            L = [_A, _B, _C] ;
+            C = [_A-1, _B-1, _C-1, _D-1],
+            L = [_A, _B, _C, _D] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1],
+            L = [_A, _B, _C, _D, _E] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1],
+            L = [_A, _B, _C, _D, _E, _F] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1],
+            L = [_A, _B, _C, _D, _E, _F, _G] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1, _H-1],
+            L = [_A, _B, _C, _D, _E, _F, _G, _H] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1, _H-1, ... - ...],
+            L = [_A, _B, _C, _D, _E, _F, _G, _H, _I] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1, _H-1, ... - ...|...],
+            L = [_A, _B, _C, _D, _E, _F, _G, _H, _I|...] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1, _H-1, ... - ...|...],
+            L = [_A, _B, _C, _D, _E, _F, _G, _H, _I|...] ;
+            C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1, _H-1, ... - ...|...],
+            L = [_A, _B, _C, _D, _E, _F, _G, _H, _I|...]
