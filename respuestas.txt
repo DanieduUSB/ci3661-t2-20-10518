@@ -1,0 +1,109 @@
+Declaración de IA:
+
+Se usó la herramienta Chat-GPT, únicamente en el problema 3.a (Predicado comprimir) para saber como
+funcionaba el pattern matching en el caso en que se quisiera (Cualquier_cosa)-Número, y posteriormente
+para buscar una alternativa a la primera implementación (Lo cual terminó dando la idea de usar el
+pattern matching ya en el cuerpo, que no sabíá que se podía hacer así)
+
+PROBLEMA 1:
+
+Inciso c:
+
+    * ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con
+    ;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del árbol de
+    búsqueda, no solo qué observas.
+
+    La consulta prelacion_total(ma1111, X) en su árbol de búsqueda consigue primero las materias
+    que son preladas directamente por ma1111, y luego de manera recursiva las que son preladas por las
+    materias que a su vez son preladas por ma1111. Hasta la materia ci4721 se crean los siguientes
+    caminos:
+
+    ?- cadena(ma1111, ci4721, C).
+    C = [ma1111, ci2525, ci2526, ci2527, ci3725, ci4721] ;
+    C = [ma1111, ci2525, ci2611, ci2612, ci3641, ci3725, ci4721] ;
+    false.
+
+    Estos terminan siendo dos posibilidades del árbol de búsqueda de la consulta anterior, y la X
+    básicamente iría tomando el valor de una materia a la vez en estos dos caminos.
+
+    Si se creara un ciclo con el hecho prela(ci4721, ma1111), mientras se explora el árbol por DFS,
+    estando en el nodo ci4721 hay un lado hacia ma1111, lo que hace que una posibilidad de X sea que
+    X = ma1111, y de esta manera volviendo al nodo del que inició y repitiendo de manera infinita la
+    búsqueda.
+
+    Con prelacion_total(ci3661, ma1111) específicamente no ocurre nada porque no hay ningún hecho
+    prela(ci3661, M) para alguna materia M, por lo que independientemente de si se agrega el hecho
+    prela(ci4721, ma1111), el árbol de búsqueda no prueba nuevas posibilidades ya que desde ci3661
+    simplemente no hay ninguna.
+
+
+    * ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
+    el orden de los objetivos en la cláusula recursiva? Pruébalo y explícalo.
+
+    Si se invierte el orden de las dos cláusulas, es decir, se define el predicado como:
+
+    prelacion_total(A, B) :-
+        prela(A, C),
+        prelacion_total(C, B).
+    prelacion_total(A, B) :- prela(A, B).
+
+
+    ?- prelacion_total(ma1111, X).
+    ERROR: Stack limit (1.0Gb) exceeded
+    ERROR:   Stack sizes: local: 1.0Gb, global: 42.2Mb, trail: 7.0Mb
+    ERROR:   Stack depth: 5,514,152, last-call: 0%, Choice points: 6,433,168
+    ERROR:   Possible non-terminating recursion:
+    ERROR:     [5,514,152] user:prelacion_total(ci2526, _11065440)
+    ERROR:     [5,514,151] user:prelacion_total(ci2525, _11065460)
+
+    Ocurre que el caso recursivo es la primera cláusula que empieza a explorar el árbol de búsqueda, 
+    por lo que en prelacion_total(ma1111, X) para llegar al caso base tiene que explorar todos los
+    posibles caminos recursivos en el árbol, pero al haber un ciclo, no hay un fin al camino
+    principal, entonces hay un error de Stack limit.
+
+
+    ?- prelacion_total(ci3661, ma1111).
+    false.
+
+    Para prelacion_total(ci3661, ma1111) sigue aplicando el mismo caso de que no cambia ya que no
+    hay ninguna materia que sea prelada por ci3661, por lo que agota rápidamente sus posibilidades.
+
+
+
+    Si se invierte el orden de los objetivos en la cláusula recursiva, es decir, se define el predicado
+    como:
+
+    prelacion_total(A, B) :- prela(A, B).
+    prelacion_total(A, B) :-
+        prelacion_total(C, B),
+        prela(A, C).
+    
+    ?- prelacion_total(ma1111, X).
+    X = ma1112 ;
+    X = ci2525 ;
+    X = ci2526 ;
+    X = ci2611 ;
+    X = ci2527 ;
+    X = ci2612 ;
+    X = ci2613 ;
+    X = ci3641 ;
+    X = ci3725 ;
+    X = ci3661 ;
+    X = ci3661 ;
+    X = ci3725 ;
+    X = ci3825 ;
+    X = ci4721 ;
+    X = ci4721 ;
+    X = ma1111 ;
+    X = ma1112 .
+
+    No hay ningún error de ningún tipo, solo parece recorrer el árbol de manera distinta, lo que
+    le permite finalizar ciertos caminos que anteriormente no podía.
+
+    ?- prelacion_total(ci3661, ma1111).
+    ^CAction (h for help) ? break
+
+    En este caso la consulta falla. Por la misma razón de que ci3661 no prela ninguna materia, no
+    cae en el caso base, cae en el recursivo, y el caso recursivo busca por el camino de alguna
+    materia que prele a ma1111 antes de verificar si ci3661 tiene predecesores, y de manera recursiva
+    sigue buscando en ese orden, y dado que hay un ciclo, sigue buscando por esa rama indefinidamente.
