@@ -129,3 +129,44 @@ Inciso c:
     ¿Es un error?
 
     No, es la manera en la que funciona Prolog y ya.
+
+Inciso e:
+
+    ¿Por qué companeros(madoka, homura) tiene éxito más de una vez?
+
+    Porque ambos cursan o cursaron más de una materia juntos.
+    
+    cursa(madoka, ci2613).
+    cursa(madoka, ci3661).
+    cursa(homura, ci2613).
+    cursa(homura, ci3661).
+
+    La explicación del por qué prolog dado estos hechos da dos veces true es la misma explicación
+    dada para el inciso c.
+
+    ¿Qué pasa si la condición E1 \== E2 va al principio de la regla en vez de al final? Prueba la
+    consulta companeros(X, Y) con ambas versiones y explica la diferencia.
+
+    Consulta con desigualdad al final:
+    ?- companeros(madoka, X).
+    X = kyoko ;
+    X = homura ;
+    X = sayaka ;
+    X = homura ;
+    X = sayaka.
+
+    Consulta con desigualdad al principio:
+    ?- companeros(madoka, X).
+    X = madoka ;
+    X = kyoko ;
+    X = madoka ;
+    X = homura ;
+    X = sayaka ;
+    X = madoka ;
+    X = homura ;
+    X = sayaka.
+
+    La diferencia es que la segunda consulta toma como posible valor de X el estudiante dado como
+    variable de entrada, y ocurre debido a que al usar el predicado verifica al inicio si E1 y E2
+    son distintos, luego es que busca un E2 para la variable de salida X, por lo que como ya se tiene
+    evaluada esa posibilidad, busca E2 sin restricciones más allá de que M sea la misma que la de E1
