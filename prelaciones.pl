@@ -24,6 +24,7 @@ prela(ci3641, ci3725).
 prela(ci2527, ci3725).
 prela(ci2613, ci3825).
 prela(ci3725, ci4721).
+prela(ci4721, ma1111).
 
 % ------------------------------------------------- tus predicados
 
@@ -46,9 +47,14 @@ no_miembro(X, [Y | Resto]) :-
     no_miembro(X, Resto).
 
 % cadena_segura(+A, ?B, ?Camino)
-cadena_segura(A, B, Camino) :- cadena_segura(A, B, [], Camino).
-cadena_segura(A, B, _, [A, B]) :- prela(A, B).
-cadena_segura(A, B, Visitados, [A | Resto]) :-
-    no_miembro(A, Visitados),
+cadena_segura(A, B, C) :- cadena_segura(A, B, [], C).
+
+% cadena_segura(+A, ?B, +Visitados, ?Camino)
+cadena_segura(A, B, V, [A, B]) :-
+    no_miembro(A, V),
+    no_miembro(B, [A | V]),
+    prela(A, B).
+cadena_segura(A, B, V, [A | Resto]) :-
+    no_miembro(A, V),
     prela(A, C),
-    cadena_segura(C, B, [A | Visitados], Resto).
+    cadena_segura(C, B, [A | V], Resto).

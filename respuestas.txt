@@ -23,8 +23,8 @@ Inciso c:
     C = [ma1111, ci2525, ci2611, ci2612, ci3641, ci3725, ci4721] ;
     false.
 
-    Estos terminan siendo dos posibilidades del árbol de búsqueda de la consulta anterior, y la X
-    básicamente iría tomando el valor de una materia a la vez en estos dos caminos.
+    Estos terminan siendo dos ramas de posibilidades del árbol de búsqueda de la consulta anterior, y
+    la X básicamente iría tomando el valor de una materia a la vez en estos dos caminos.
 
     Si se creara un ciclo con el hecho prela(ci4721, ma1111), mientras se explora el árbol por DFS,
     estando en el nodo ci4721 hay un lado hacia ma1111, lo que hace que una posibilidad de X sea que
