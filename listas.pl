@@ -9,15 +9,12 @@
 % comprimir(+Lista, ?Comprimida)
 
 comprimir([], []).
-comprimir([A | L], C) :- comprimir([A | L], C, A).
-comprimir([], [], _).
-comprimir([A | L], [A-N | C], A) :-
-    comprimir(L, [A-M | C], A),
-    number(M),
+comprimir([A | L], [A-N | C]) :-
+    comprimir(L, [A-M | C]),
     N is M+1.
-comprimir([A | L], [A-1 | C], A) :-
-    comprimir(L, C, B),
-    A \== B.
+comprimir([A | L], [A-1 | C]) :-
+    comprimir(L, C),
+    (C = []; C = [B-_ | _], A \== B).
 
 
 % expandir(+Comprimida, ?Lista)
