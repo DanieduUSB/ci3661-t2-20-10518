@@ -7,7 +7,6 @@
 :- encoding(utf8).
 
 % comprimir(+Lista, ?Comprimida)
-
 comprimir([], []).
 comprimir([A | L], [A-N | C]) :-
     comprimir(L, [A-M | C]),

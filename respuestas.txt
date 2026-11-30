@@ -107,3 +107,25 @@ Inciso c:
     cae en el caso base, cae en el recursivo, y el caso recursivo busca por el camino de alguna
     materia que prele a ma1111 antes de verificar si ci3661 tiene predecesores, y de manera recursiva
     sigue buscando en ese orden, y dado que hay un ciclo, sigue buscando por esa rama indefinidamente.
+
+PROBLEMA 2:
+
+Inciso c:
+
+    ¿Cuántas veces responde aplazado(kyoko) si pides más respuestas con ;?
+
+    ?- aplazado(kyoko).
+    true ;
+    true.
+
+    Responde en total dos veces (Una extra).
+
+    ¿Por qué?
+
+    Cada respuesta corresponde a una posibilidad en el árbol de búsquedas, en este caso obtiene la nota
+    de una materia de kyoko con nota(E, _, N), y luego verifica si N < 50, lo cual se cumple dos veces
+    y cada una retorna True.
+
+    ¿Es un error?
+
+    No, es la manera en la que funciona Prolog y ya.
