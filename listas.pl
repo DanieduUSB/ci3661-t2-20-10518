@@ -16,5 +16,11 @@ comprimir([A | L], [A-1 | C]) :-
     comprimir(L, C),
     (C = []; C = [B-_ | _], A \== B).
 
-
 % expandir(+Comprimida, ?Lista)
+expandir([], []).
+expandir([A-1 | C], [A | L]) :-
+    expandir(C, L).
+expandir([A-N | C], [A | L]) :-
+    N > 1,
+    M is N-1,
+    expandir([A-M | C], L).
