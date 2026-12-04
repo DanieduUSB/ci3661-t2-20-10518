@@ -3,110 +3,111 @@ Declaración de IA:
 Se usó la herramienta Chat-GPT, únicamente en el problema 3.a (Predicado comprimir) para saber como
 funcionaba el pattern matching en el caso en que se quisiera (Cualquier_cosa)-Número, y posteriormente
 para buscar una alternativa a la primera implementación (Lo cual terminó dando la idea de usar el
-pattern matching ya en el cuerpo, que no sabíá que se podía hacer así)
+pattern matching ya en el cuerpo, que no sabía que se podía hacer así)
 
 PROBLEMA 1:
 
 Inciso c:
 
-    * ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con
-    ;? ¿Y con prelacion_total(ci3661, ma1111)? Explica por qué, en términos del árbol de
-    búsqueda, no solo qué observas.
+    * ¿Qué pasa con la consulta prelacion_total(ma1111, X) si se piden todas las respuestas con ;?
 
-    La consulta prelacion_total(ma1111, X) en su árbol de búsqueda consigue primero las materias
-    que son preladas directamente por ma1111, y luego de manera recursiva las que son preladas por las
-    materias que a su vez son preladas por ma1111. Hasta la materia ci4721 se crean los siguientes
-    caminos:
+        La consulta prelacion_total(ma1111, X) en su árbol de búsqueda consigue primero las materias
+        que son preladas directamente por ma1111, y luego de manera recursiva las que son preladas
+        por las materias que a su vez son preladas por ma1111. Hasta la materia ci4721 se crean los
+        siguientes caminos:
 
-    ?- cadena(ma1111, ci4721, C).
-    C = [ma1111, ci2525, ci2526, ci2527, ci3725, ci4721] ;
-    C = [ma1111, ci2525, ci2611, ci2612, ci3641, ci3725, ci4721] ;
-    false.
+        ?- cadena(ma1111, ci4721, C).
+        C = [ma1111, ci2525, ci2526, ci2527, ci3725, ci4721] ;
+        C = [ma1111, ci2525, ci2611, ci2612, ci3641, ci3725, ci4721] ;
+        false.
 
-    Estos terminan siendo dos ramas de posibilidades del árbol de búsqueda de la consulta anterior, y
-    la X básicamente iría tomando el valor de una materia a la vez en estos dos caminos.
+        Estos terminan siendo dos ramas de posibilidades del árbol de búsqueda de la consulta
+        anterior, y la X básicamente iría tomando el valor de una materia a la vez en estos dos
+        caminos.
 
-    Si se creara un ciclo con el hecho prela(ci4721, ma1111), mientras se explora el árbol por DFS,
-    estando en el nodo ci4721 hay un lado hacia ma1111, lo que hace que una posibilidad de X sea que
-    X = ma1111, y de esta manera volviendo al nodo del que inició y repitiendo de manera infinita la
-    búsqueda.
+        Si se creara un ciclo con el hecho prela(ci4721, ma1111), mientras se explora el árbol por
+        DFS, estando en el nodo ci4721 hay un lado hacia ma1111, lo que hace que una posibilidad de
+        X sea que X = ma1111, y de esta manera volviendo al nodo del que inició y repitiendo de
+        manera infinita la búsqueda.
 
-    Con prelacion_total(ci3661, ma1111) específicamente no ocurre nada porque no hay ningún hecho
-    prela(ci3661, M) para alguna materia M, por lo que independientemente de si se agrega el hecho
-    prela(ci4721, ma1111), el árbol de búsqueda no prueba nuevas posibilidades ya que desde ci3661
-    simplemente no hay ninguna.
+    ¿Y con prelacion_total(ci3661, ma1111)?
 
-
-    * ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total? ¿Y si inviertes
-    el orden de los objetivos en la cláusula recursiva? Pruébalo y explícalo.
-
-    Si se invierte el orden de las dos cláusulas, es decir, se define el predicado como:
-
-    prelacion_total(A, B) :-
-        prela(A, C),
-        prelacion_total(C, B).
-    prelacion_total(A, B) :- prela(A, B).
+        Con prelacion_total(ci3661, ma1111) específicamente no ocurre nada porque no hay ningún hecho
+        prela(ci3661, M) para alguna materia M, por lo que independientemente de si se agrega el hecho
+        prela(ci4721, ma1111), el árbol de búsqueda no prueba nuevas posibilidades ya que desde ci3661
+        simplemente no hay ninguna.
 
 
-    ?- prelacion_total(ma1111, X).
-    ERROR: Stack limit (1.0Gb) exceeded
-    ERROR:   Stack sizes: local: 1.0Gb, global: 42.2Mb, trail: 7.0Mb
-    ERROR:   Stack depth: 5,514,152, last-call: 0%, Choice points: 6,433,168
-    ERROR:   Possible non-terminating recursion:
-    ERROR:     [5,514,152] user:prelacion_total(ci2526, _11065440)
-    ERROR:     [5,514,151] user:prelacion_total(ci2525, _11065460)
+    * ¿Cambia algo si inviertes el orden de las dos cláusulas de tu prelacion_total?
 
-    Ocurre que el caso recursivo es la primera cláusula que empieza a explorar el árbol de búsqueda, 
-    por lo que en prelacion_total(ma1111, X) para llegar al caso base tiene que explorar todos los
-    posibles caminos recursivos en el árbol, pero al haber un ciclo, no hay un fin al camino
-    principal, entonces hay un error de Stack limit.
+        Si se invierte el orden de las dos cláusulas, es decir, se define el predicado como:
+
+        prelacion_total(A, B) :-
+            prela(A, C),
+            prelacion_total(C, B).
+        prelacion_total(A, B) :- prela(A, B).
 
 
-    ?- prelacion_total(ci3661, ma1111).
-    false.
+        ?- prelacion_total(ma1111, X).
+        ERROR: Stack limit (1.0Gb) exceeded
+        ERROR:   Stack sizes: local: 1.0Gb, global: 42.2Mb, trail: 7.0Mb
+        ERROR:   Stack depth: 5,514,152, last-call: 0%, Choice points: 6,433,168
+        ERROR:   Possible non-terminating recursion:
+        ERROR:     [5,514,152] user:prelacion_total(ci2526, _11065440)
+        ERROR:     [5,514,151] user:prelacion_total(ci2525, _11065460)
 
-    Para prelacion_total(ci3661, ma1111) sigue aplicando el mismo caso de que no cambia ya que no
-    hay ninguna materia que sea prelada por ci3661, por lo que agota rápidamente sus posibilidades.
+        Ocurre que el caso recursivo es la primera cláusula que empieza a explorar el árbol de
+        búsqueda,  por lo que en prelacion_total(ma1111, X) para llegar al caso base tiene que
+        explorar todos los posibles caminos recursivos en el árbol, pero al haber un ciclo, no hay
+        un fin al camino principal, entonces hay un error de Stack limit.
 
 
+        ?- prelacion_total(ci3661, ma1111).
+        false.
 
-    Si se invierte el orden de los objetivos en la cláusula recursiva, es decir, se define el predicado
-    como:
+        Para prelacion_total(ci3661, ma1111) sigue aplicando el mismo caso de que no cambia ya que no
+        hay ninguna materia que sea prelada por ci3661, por lo que agota rápidamente sus posibilidades.
 
-    prelacion_total(A, B) :- prela(A, B).
-    prelacion_total(A, B) :-
-        prelacion_total(C, B),
-        prela(A, C).
-    
-    ?- prelacion_total(ma1111, X).
-    X = ma1112 ;
-    X = ci2525 ;
-    X = ci2526 ;
-    X = ci2611 ;
-    X = ci2527 ;
-    X = ci2612 ;
-    X = ci2613 ;
-    X = ci3641 ;
-    X = ci3725 ;
-    X = ci3661 ;
-    X = ci3661 ;
-    X = ci3725 ;
-    X = ci3825 ;
-    X = ci4721 ;
-    X = ci4721 ;
-    X = ma1111 ;
-    X = ma1112 .
+    ¿Y si inviertes el orden de los objetivos en la cláusula recursiva?
 
-    No hay ningún error de ningún tipo, solo parece recorrer el árbol de manera distinta, lo que
-    le permite finalizar ciertos caminos que anteriormente no podía.
+        Si se invierte el orden de los objetivos en la cláusula recursiva, es decir, se define el
+        predicado como:
 
-    ?- prelacion_total(ci3661, ma1111).
-    ^CAction (h for help) ? break
+        prelacion_total(A, B) :- prela(A, B).
+        prelacion_total(A, B) :-
+            prelacion_total(C, B),
+            prela(A, C).
 
-    En este caso la consulta falla. Por la misma razón de que ci3661 no prela ninguna materia, no
-    cae en el caso base, cae en el recursivo, y el caso recursivo busca por el camino de alguna
-    materia que prele a ma1111 antes de verificar si ci3661 tiene predecesores, y de manera recursiva
-    sigue buscando en ese orden, y dado que hay un ciclo, sigue buscando por esa rama indefinidamente.
+        ?- prelacion_total(ma1111, X).
+        X = ma1112 ;
+        X = ci2525 ;
+        X = ci2526 ;
+        X = ci2611 ;
+        X = ci2527 ;
+        X = ci2612 ;
+        X = ci2613 ;
+        X = ci3641 ;
+        X = ci3725 ;
+        X = ci3661 ;
+        X = ci3661 ;
+        X = ci3725 ;
+        X = ci3825 ;
+        X = ci4721 ;
+        X = ci4721 ;
+        X = ma1111 ;
+        X = ma1112 .
+
+        No hay ningún error de ningún tipo, solo parece recorrer el árbol de manera distinta, lo que
+        le permite finalizar ciertos caminos que anteriormente no podía.
+
+        ?- prelacion_total(ci3661, ma1111).
+        ^CAction (h for help) ? break
+
+        En este caso la consulta falla. Por la misma razón de que ci3661 no prela ninguna materia, no
+        cae en el caso base, cae en el recursivo, y el caso recursivo busca por el camino de alguna
+        materia que prele a ma1111 antes de verificar si ci3661 tiene predecesores, y de manera
+        recursiva sigue buscando en ese orden, y dado que hay un ciclo, sigue buscando por esa rama
+        indefinidamente.
 
 PROBLEMA 2:
 
@@ -114,62 +115,63 @@ Inciso c:
 
     ¿Cuántas veces responde aplazado(kyoko) si pides más respuestas con ;?
 
-    ?- aplazado(kyoko).
-    true ;
-    true.
+        ?- aplazado(kyoko).
+        true ;
+        true.
 
-    Responde en total dos veces (Una extra).
+        Responde en total dos veces (Una extra).
 
     ¿Por qué?
 
-    Cada respuesta corresponde a una posibilidad en el árbol de búsquedas, en este caso obtiene la nota
-    de una materia de kyoko con nota(E, _, N), y luego verifica si N < 50, lo cual se cumple dos veces
-    y cada una retorna True.
+        Cada respuesta corresponde a una posibilidad en el árbol de búsquedas, en este caso obtiene
+        la nota de una materia de kyoko con nota(E, _, N), y luego verifica si N < 50, lo cual se
+        cumple dos veces y cada una retorna True.
 
     ¿Es un error?
 
-    No, es la manera en la que funciona Prolog y ya.
+        No, es la manera en la que funciona Prolog y ya.
 
 Inciso e:
 
     ¿Por qué companeros(madoka, homura) tiene éxito más de una vez?
 
-    Porque ambos cursan o cursaron más de una materia juntos.
+        Porque ambos cursan o cursaron más de una materia juntos.
     
-    cursa(madoka, ci2613).
-    cursa(madoka, ci3661).
-    cursa(homura, ci2613).
-    cursa(homura, ci3661).
+        cursa(madoka, ci2613).
+        cursa(madoka, ci3661).
+        cursa(homura, ci2613).
+        cursa(homura, ci3661).
 
-    La explicación del por qué prolog dado estos hechos da dos veces true es la misma explicación
-    dada para el inciso c.
+        La explicación del por qué prolog dado estos hechos da dos veces true es la misma explicación
+        dada para el inciso c.
 
     ¿Qué pasa si la condición E1 \== E2 va al principio de la regla en vez de al final? Prueba la
     consulta companeros(X, Y) con ambas versiones y explica la diferencia.
 
-    Consulta con desigualdad al final:
-    ?- companeros(madoka, X).
-    X = kyoko ;
-    X = homura ;
-    X = sayaka ;
-    X = homura ;
-    X = sayaka.
+        Consulta con desigualdad al final:
+        ?- companeros(madoka, X).
+        X = kyoko ;
+        X = homura ;
+        X = sayaka ;
+        X = homura ;
+        X = sayaka.
 
-    Consulta con desigualdad al principio:
-    ?- companeros(madoka, X).
-    X = madoka ;
-    X = kyoko ;
-    X = madoka ;
-    X = homura ;
-    X = sayaka ;
-    X = madoka ;
-    X = homura ;
-    X = sayaka.
+        Consulta con desigualdad al principio:
+        ?- companeros(madoka, X).
+        X = madoka ;
+        X = kyoko ;
+        X = madoka ;
+        X = homura ;
+        X = sayaka ;
+        X = madoka ;
+        X = homura ;
+        X = sayaka.
 
-    La diferencia es que la segunda consulta toma como posible valor de X el estudiante dado como
-    variable de entrada, y ocurre debido a que al usar el predicado verifica al inicio si E1 y E2
-    son distintos, luego es que busca un E2 para la variable de salida X, por lo que como ya se tiene
-    evaluada esa posibilidad, busca E2 sin restricciones más allá de que M sea la misma que la de E1
+        La diferencia es que la segunda consulta toma como posible valor de X el estudiante dado como
+        variable de entrada, y ocurre debido a que al usar el predicado verifica al inicio si E1 y E2
+        son distintos, luego es que busca un E2 para la variable de salida X, por lo que como ya se
+        tiene evaluada esa posibilidad, busca E2 sin restricciones más allá de que M sea la misma que
+        la de E1
 
 PROBLEMA 3:
 
@@ -185,12 +187,18 @@ Inciso c:
             ?- comprimir([2, 0, 1, 0, 5, 1, 8], [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1]).
             true ;
             false.
+
+            Funciona correctamente porque los tres casos para comprimir tienen restricciones disjuntas
+            entre sí
         
         Modo (+, -):
 
             ?- comprimir([2, 0, 1, 0, 5, 1, 8], C).
             C = [2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1] ;
             false.
+
+            Misma razón que en el modo (+, +), y este si o sí debía funcionar ya que el predicado fue
+            armado para que funcione este modo
 
         Modo (-, +):
 
@@ -203,6 +211,10 @@ Inciso c:
             ERROR:     [3,946,582] user:comprimir([length:1|_71082306], [length:7])
                Exception: (3,943,060) comprimir(_71018780, [2-_71018792, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1]) ? break
             % Break level 1
+
+            Falla debido a que en el primer caso recursivo la llamada a comprimir/2 se realiza antes
+            de evaluar N is M+1, y como la lista de entrada es una variable, genera listas cada vez
+            mas largas sin alcanzar un caso base, agotando eventualmente el Stack
         
         Modo (-, -):
 
@@ -216,6 +228,9 @@ Inciso c:
             ERROR:     [3,947,264] user:comprimir([length:1|_71061724], [length:1|_71061730])
                Exception: (3,943,471) comprimir(_70993320, [_11062-_70993332|_11070]) ? break
             % Break level 1
+        
+            Primero encuentra un caso válido que es cuando ambos son vacíos, pero al pedir mas casos
+            cae en el primer caso recursivo y tiene un comportamiento similar al modo (-, +)
     
     Consultas con expandir:
 
@@ -225,11 +240,17 @@ Inciso c:
             true ;
             false.
 
+            Funciona correctamente porque los tres casos para expandir tienen restricciones disjuntas
+            entre sí
+
         Modo (+, -):
 
             ?- expandir([2-1, 0-1, 1-1, 0-1, 5-1, 1-1, 8-1], L).
             L = [2, 0, 1, 0, 5, 1, 8] ;
             false.
+
+            Misma razón que en el modo (+, +), y este si o sí debía funcionar ya que el predicado fue
+            armado para que funcione este modo
 
         Modo (-, +):
 
@@ -248,6 +269,9 @@ Inciso c:
             ERROR:   [11] toplevel_call(user:user: ...) at /usr/lib/swi-prolog/boot/toplevel.pl:1317
                Exception: (17) expandir(_194, [1, 8]) ? break
             % Break level 1
+
+            Consigue una primera solución válida, pero al buscar una segunda ocurre que se intenta evaluar
+            N > 1 cuando N aún es una variable libre, causando el error de instanciación
 
         Modo (-, -):
 
@@ -277,3 +301,22 @@ Inciso c:
             L = [_A, _B, _C, _D, _E, _F, _G, _H, _I|...] ;
             C = [_A-1, _B-1, _C-1, _D-1, _E-1, _F-1, _G-1, _H-1, ... - ...|...],
             L = [_A, _B, _C, _D, _E, _F, _G, _H, _I|...]
+
+            Tiene en escencia infinitas soluciones debido al primer caso recursivo que agrega
+            una variable cualquiera a la lista L y enumera en 1 esa variable en la lista C
+    
+        ¿Se puede escribir un solo predicado que funcione bien en los modos (+, -) y (-, +)?
+
+            En ambas funciones, mi respuesta es, no lo sé, no veo una manera posible (Al menos no
+            usando lo de la clase 8, para este punto no he visto la clase 9, así que desconozco
+            si hay elementos útiles en esas clases para cambiar el enfoque)
+
+            Tal vez una posible manera (conceptual, no se muy bien como se implementaría) sería
+            de alguna forma separar la lista L en bloques que contengan los mismos caracteres,
+            pero sinceramente no se como hacer esto en Prolog
+        
+        ¿Qué habría que cambiar en el tuyo?
+
+            Si se pudiera separar la lista L en bloques, habría que armar el caso recursivo de manera
+            que tome ese fragmento completo, que verifique que todos los elementos son iguales, y que
+            el siguiente elemento de la lista (Si existe) sea distinto
